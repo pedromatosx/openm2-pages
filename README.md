@@ -15,7 +15,7 @@ Este repositório contém o site e seus recursos visuais. A página não se cone
 
 ## Desenvolvimento
 
-Use Node.js 22.12 ou mais recente. Execute `npm ci` e `npm run dev`. Para gerar a versão estática em `dist/`, execute `npm run build`. Confira com `npm run preview -- --port 4190`.
+Use Node.js 22.12 ou mais recente. Execute `npm ci` e `npm run dev`. Para gerar a versão estática em `dist/`, execute `npm run build`. Confira com `npm run preview -- --port 4173`.
 
 ## Testes
 

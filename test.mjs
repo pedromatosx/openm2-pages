@@ -2,7 +2,7 @@ import { chromium, webkit } from 'playwright'
 import { mkdirSync, existsSync } from 'node:fs'
 import assert from 'node:assert/strict'
 
-const base=process.env.URL || 'http://127.0.0.1:4190/'
+const base=process.env.URL || 'http://127.0.0.1:4173/'
 const folder=process.env.EVIDENCE || 'test-results'
 mkdirSync(folder,{recursive:true})
 const mode=process.argv[2] || 'desktop'
