@@ -6,9 +6,9 @@ Página de apresentação do OpenM2 para a Sonicake Matribox II padrão (QME-100
 
 ## Experiência
 
-- A rolagem percorre 73 posições de câmera renderizadas com Blender e Cycles. A opção de reduzir movimento do sistema deixa o conteúdo estático.
+- A rolagem percorre 145 posições de câmera renderizadas com Blender e Cycles. A opção de reduzir movimento do sistema deixa o conteúdo estático.
 - **Explorar em 3D** abre o modelo glTF. Arraste para girar, use a roda ou dois dedos para ampliar. As setas, as teclas de mais e menos e Home também controlam a vista.
-- Selecione **Visor** e toque na tela para avançar entre cinco imagens do firmware emulado.
+- Selecione **Visor** e toque na tela para avançar entre cinco telas de demonstração. As texturas foram redesenhadas em 2880 × 1632 a partir da interface emulada de 480 × 272.
 - A galeria do Studio mostra capturas reais em 1920 × 1080, feitas offline. Selecione uma imagem para ampliar.
 
 Este repositório contém o site e seus recursos visuais. A página não se conecta à pedaleira nem distribui firmware ou instaladores.

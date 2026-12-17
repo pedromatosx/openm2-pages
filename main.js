@@ -1,3 +1,5 @@
+import { orbit } from './orbit.js'
+
 const $ = (s, root = document) => root.querySelector(s)
 const all = (s, root = document) => [...root.querySelectorAll(s)]
 const reduce = matchMedia('(prefers-reduced-motion: reduce)')
@@ -34,55 +36,9 @@ const film=$('.film'), stage=$('.stage'), pedal=$('.pedal'), frame=$('#frame')
 const intro=$('.hero-copy'), set=$('.scenery'), dual=$('.dual-copy'), hotspot=$('#lcd')
 const links=all('#links a')
 const scenes=links.map(a=>$(a.hash))
-const saver=navigator.connection?.saveData
 const gallery=$('.gallery')
-// The stills share an optical center. Extra vertical overscan protects the diagonal views.
-const ready=new Map([[0, frame.src]])
-const pending=new Set()
-let targetFrame=0, displaying=0, loading=0, prefetch=false
-function displayBest(){
-  let best=displaying
-  for (const k of ready.keys()) if(Math.abs(k-targetFrame)<Math.abs(best-targetFrame)) best=k
-  if(best!==displaying){
-    displaying=best
-    frame.src=ready.get(best)
-    frame.removeAttribute('height')
-  }
-}
-function fill(){
-  if(reduce.matches || !prefetch || loading>=4) return
-  const order = [72,...Array.from({length:71},(_,i)=>i+1)]
-  const levels=k=> k%12===0 ? 0 : k%4===0 ? 1 : 2
-  const priority=k=>k===targetFrame ? -1 : (levels(k)*74+Math.abs(k-targetFrame))
-  const next=order.filter(k=>!pending.has(k)&&!ready.has(k)&&(!saver||k===targetFrame||k===72))
-  next.sort((a,b)=>priority(a)-priority(b))
-  while(loading<4 && next.length){
-    const k=next.shift()
-    pending.add(k)
-    loading++
-    const img=new Image()
-    img.decoding='async'
-    img.fetchPriority=k===targetFrame?'high':'low'
-    img.src=asset(k===72?'vista.webp':'orbita/'+String(k).padStart(2,'0')+'.webp')
-    img.decode().then(()=>{
-      ready.set(k,img.src)
-      pending.delete(k)
-      displayBest()
-    }).catch(()=>{}).finally(()=>{loading--; fill()})
-  }
-}
-function renderFrame(k){
-  if(k!==targetFrame){
-    targetFrame=k
-    prefetch=true
-    displayBest()
-    fill()
-  }
-}
-window.addEventListener('load',()=>{
-  if(!saver && !reduce.matches) setTimeout(()=>{prefetch=true;fill()},450)
-})
-let geom, queued=false, last=''
+const renderFrame=orbit(frame,asset,reduce)
+let geom, queued=false, last='', scrollProgress=0, speed=0, previous=0
 function measure(){
   const mobile=innerWidth<=820 && !(innerHeight<=555 && innerWidth>innerHeight)
   const h=stage.offsetHeight,w=stage.offsetWidth,size=pedal.offsetWidth
@@ -91,12 +47,30 @@ function measure(){
     dx:mobile?0:Math.min(w*.208,358),dy:h*(mobile?.734:.523)-pedal.offsetTop,
     gallery:gallery.getBoundingClientRect().top+scrollY,
     stops:scenes.map(s=>s.getBoundingClientRect().top+scrollY)}
-  update()
+  scrollProgress=clamp(scrollY/geom.range)
+  speed=previous=0
+  draw()
 }
-function update(){
+function update(time){
   queued=false
   const {range,scale,dx,dy,stops,h,mobile}=geom
-  const p=clamp(scrollY/range)
+  const destination=clamp(scrollY/range)
+  const dt=previous?Math.min(.08,(time-previous)/1000):1/60
+  const gap=scrollProgress-destination
+  // Dampen wheel notches on the product stage without taking over native scrolling.
+  const settle=reduce.matches || scrollY>range+h*.2 || (Math.abs(gap)<.0003 && Math.abs(speed)<.009)
+  if(settle){
+    previous=speed=0
+    scrollProgress=destination
+  }else{
+    const rate=22, decay=Math.exp(-rate*dt)
+    const step=(speed+rate*gap)*dt
+    scrollProgress=clamp(destination+(gap+step)*decay)
+    speed=(speed-rate*step)*decay
+    previous=time
+    draw()
+  }
+  const p=scrollProgress
   const pitch = 1-ramp((innerHeight+scrollY-geom.gallery)/innerHeight,.015,.62)
   gallery.style.setProperty('--pitch',(pitch*13)+'deg')
   gallery.style.setProperty('--ratio',1-.076*pitch)
@@ -113,7 +87,7 @@ function update(){
   const fade=reduced?1:ramp(p,.59,.84)
   const move=reduced?0:ramp(p,.20,.84)
   const lift=Math.sin(t*Math.PI)
-  renderFrame(Math.round(t*72))
+  renderFrame(t,settle)
   pedal.style.transform='translate3d('+dx*move+'px,'+(dy*move-lift*h*.017)+'px,0) scale('+(1+(scale-1)*move+.038*lift)+')'
   intro.style.opacity=1-title
   intro.style.transform='translateY('+title*54+'px)'
@@ -215,18 +189,24 @@ $('.spectrum').innerHTML='<svg viewBox="0 0 400 230" preserveAspectRatio="none">
  const level=(Math.sin(i*.62)*25+88+Math.sin(i*.321)*38+Math.cos(i*1.13)*17)*Math.sin(i*.058)
  return '<rect x="'+(i*7.5)+'" y="'+(113-level/2)+'" width="5.2" height="'+level+'" rx="2.6" stroke="none" fill="hsl('+(26+i*.2)+' 82% '+(52+10*Math.cos(i*.21))+'%)"/>'
 }).join('')+'</svg>'
-let model
+let model, loadingModel, request=0
 async function showModel(screen){
+  const id=++request
   viewer.showModal()
   if(!model){
     viewer.querySelector('.backup').src=asset(screen===undefined?'matribox.webp':'visor-'+[5,4,3,1,2][screen]+'.webp')
     viewer.querySelector('.viewer-bar').inert=true
   }
   try{
-    if(!model) model=await import('./model.js').then(m=>m.createViewer(viewer,asset,reduce))
+    if(!model){
+      loadingModel??=import('./model.js').then(m=>m.createViewer(viewer,asset,reduce))
+      model=await loadingModel
+    }
+    if(request!==id)return
     if(viewer.open) model.show(screen)
     viewer.querySelector('.viewer-bar').inert=false
   }catch(err){
+    if(request!==id)return
     console.warn('Modelo indisponível',err.message)
     viewer.querySelector('.viewer-bar').inert=false
     viewer.dataset.static=''

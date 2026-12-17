@@ -59,11 +59,14 @@ try {
   }else{
     assert.equal(await p.evaluate(()=>performance.getEntriesByType('resource').some(e=>e.name.endsWith('.glb'))),false)
     await p.evaluate(()=>scrollTo(0,innerHeight*.72))
-    await p.waitForFunction(()=>document.querySelector('#frame').src.includes('/orbita/'))
+    await p.waitForFunction(()=>!document.querySelector('canvas.orbit').hidden && +document.querySelector('canvas.orbit').dataset.frame>1)
+    await p.waitForTimeout(650)
+    assert.ok(await $('canvas.orbit').isVisible())
+    assert.ok(await $('canvas.orbit').evaluate(el=>Math.abs(el.getBoundingClientRect().x-el.parentElement.getBoundingClientRect().x)<1))
     await shot('giro')
     if(small)await $('.menu').click()
     await $('#links a[href="#firmware"]').click()
-    await p.waitForFunction(()=>document.querySelector('#frame').src.endsWith('vista.webp'))
+    await p.waitForFunction(()=>!document.querySelector('img.orbit').hidden && document.querySelector('img.orbit').naturalWidth>=2500)
     await p.waitForTimeout(750)
     await shot('firmware')
     assert.equal(await $('#lcd').evaluate(e=>e.inert),false)
@@ -71,6 +74,14 @@ try {
       await $('#lcd').click()
       await $('#viewport canvas').waitFor({timeout:60000})
       await p.waitForFunction(()=>document.querySelector('.backup').hidden)
+      const sizes=await p.evaluate(async()=>Promise.all(performance.getEntriesByType('resource')
+        .filter(r=>/tela-[1-5]\.webp/.test(r.name)).map(async r=>{
+          const img=new Image()
+          img.src=r.name
+          await img.decode()
+          return [img.naturalWidth,img.naturalHeight]
+        })))
+      assert.deepEqual(sizes,Array(5).fill([2880,1632]))
       await shot('ampliado')
       for(let i=0;i<5;i++){
         await $('.displays button').nth(i).click()

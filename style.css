@@ -43,7 +43,8 @@ nav a[aria-current],nav a:hover{color:white}
 .pedal{z-index:2;will-change:transform;pointer-events:none}
 .hero-model{display:block;width:100%;aspect-ratio:3/2;position:relative;cursor:grab;pointer-events:none;touch-action:pan-y pinch-zoom;user-select:none}
 .hero-model::before{content:"";position:absolute;inset:24% 3% 23%;pointer-events:auto}
-#frame{width:100%;height:auto;position:absolute;top:50%;translate:0 -50%;pointer-events:none}
+#frame,.orbit{width:100%;height:auto;position:absolute;left:0;top:50%;translate:0 -50%;pointer-events:none}
+.hero-model [hidden]{display:none}
 .hero-copy{text-align:center;position:absolute;width:100%;top:calc(var(--center) + var(--size)*.206);z-index:4}
 h1{font-size:clamp(54px,min(5.75vw,9svh),88px);letter-spacing:-.056em;line-height:1.075}
 .hero-copy p{font-size:clamp(18px,1.68vw,26px);font-weight:480;letter-spacing:-.03em;color:#aaa9ad;margin:clamp(9px,1.5svh,17px) auto 0;line-height:1.32}
