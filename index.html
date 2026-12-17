@@ -1,0 +1,180 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#000000">
+  <meta property="og:title" content="OpenM2 — Seu som. Suas regras.">
+  <meta property="og:description" content="Conheça o firmware e o Studio para a Sonicake Matribox II.">
+  <meta property="og:url" content="https://pedromatosx.github.io/openm2-pages/">
+  <meta property="og:type" content="website">
+  <meta property="og:image" content="https://pedromatosx.github.io/openm2-pages/openm2-social.jpg">
+  <meta property="og:image:alt" content="Matribox II com o preset OpenM2 em cadeia dupla">
+  <meta name="twitter:card" content="summary_large_image">
+  <title>OpenM2 — Firmware e Studio para a Matribox II</title>
+  <meta name="description" content="Explore a Sonicake Matribox II em 3D. Conheça as cadeias duplas, seis cenas por preset e o editor OpenM2 Studio para Windows.">
+  <link rel="icon" href="/onda.svg" type="image/svg+xml">
+  <link rel="preload" href="/inter.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="/matribox.webp" as="image" fetchpriority="high">
+  <link rel="preload" href="/openm2.webp" as="image" fetchpriority="high">
+  <link rel="stylesheet" href="./style.css">
+</head>
+<body>
+<svg class="symbols" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
+  <symbol id="wave" viewBox="0 0 66 81"><path fill="#E8AF6D" stroke="none" d="M0 31H13L25 8L40 53L51 24H66V35H58L39 73L23 31L19 42H0Z"/></symbol>
+  <symbol id="cube" viewBox="0 0 24 24"><path d="m12 2 9 5v10l-9 5-9-5V7zM3 7l9 5 9-5M12 12v10m-4.5-17.5 9 5"/></symbol>
+  <symbol id="up-right" viewBox="0 0 24 24"><path d="m6 18 12-12M6 6h12v12"/></symbol>
+  <symbol id="next" viewBox="0 0 24 24"><path d="m9 5 7 7-7 7"/></symbol>
+  <symbol id="add" viewBox="0 0 24 24"><path d="M5 12h14M12 5v14"/></symbol>
+  <symbol id="minus" viewBox="0 0 24 24"><path d="M5 12h14"/></symbol>
+  <symbol id="large" viewBox="0 0 24 24"><path d="M8 4H4v4m12-4h4v4M4 16v4h4m12-4v4h-4"/></symbol>
+  <symbol id="git" viewBox="0 0 24 24"><path fill="currentColor" stroke="none" d="M12 .7A11.5 11.5 0 0 0 8.36 23.1c.57.11.78-.24.78-.55V20.4c-3.2.69-3.88-1.36-3.88-1.36-.52-1.33-1.28-1.68-1.28-1.68-1.04-.71.08-.7.08-.7 1.16.08 1.77 1.19 1.77 1.19 1.02 1.76 2.69 1.25 3.35.96.1-.75.4-1.25.73-1.54-2.56-.3-5.25-1.28-5.25-5.69 0-1.25.45-2.28 1.19-3.08-.12-.3-.52-1.46.12-3.04 0 0 .97-.3 3.17 1.18A11 11 0 0 1 12 6.25c.98.01 1.96.14 2.88.39 2.2-1.48 3.16-1.18 3.16-1.18.64 1.58.24 2.74.12 3.04.74.8 1.19 1.83 1.19 3.08 0 4.42-2.7 5.39-5.26 5.68.41.36.78 1.06.78 2.14v3.15c0 .31.2.67.79.55A11.5 11.5 0 0 0 12 .7Z"/></symbol>
+</svg>
+<a class="skip" href="#recursos">Pular apresentação</a>
+<header id="topbar">
+  <div class="navigation">
+    <a class="brand" href="#inicio" aria-label="OpenM2, início"><svg><use href="#wave"/></svg><span>Open<b>M2</b></span></a>
+    <nav id="links" aria-label="Navegação">
+      <a href="#inicio" aria-current="location">Visão geral</a>
+      <a href="#firmware">Firmware</a>
+      <a href="#studio">Studio</a>
+      <a href="#duvidas">Dúvidas</a>
+    </nav>
+    <a class="github" href="https://github.com/pedromatosx/openm2-pages" target="_blank" rel="noopener" aria-label="Projeto da página no GitHub, abre em nova aba"><svg><use href="#git"/></svg>GitHub<svg class="external"><use href="#up-right"/></svg></a>
+    <button class="menu" aria-label="Menu" aria-controls="links" aria-expanded="false"><span></span><span></span></button>
+  </div>
+</header>
+<main>
+  <section class="film" id="inicio" aria-labelledby="promise">
+    <div class="stage">
+      <div class="scenery">
+        <div class="glow"></div>
+        <img src="/openm2.webp" class="lettering" alt="OpenM2" width="3156" height="827" fetchpriority="high">
+        <div class="ground"></div>
+      </div>
+      <div class="pedal">
+        <button class="hero-model" aria-label="Girar a Matribox II em 3D" data-model tabindex="-1">
+          <img id="frame" width="2880" height="1920" src="/matribox.webp" alt="Sonicake Matribox II com a cadeia dupla OpenM2, três footswitches e pedal de expressão" fetchpriority="high" draggable="false">
+        </button>
+        <button id="lcd" class="hotspot" aria-label="Ampliar e explorar o visor" data-lcd><svg><use href="#add"/></svg></button>
+      </div>
+      <div class="hero-copy">
+        <h1 id="promise">Seu som. Suas regras.</h1>
+        <p>Firmware e Studio para a Sonicake Matribox II.</p>
+        <div class="actions">
+          <button class="primary" data-model><svg><use href="#cube"/></svg>Explorar em 3D</button>
+          <a class="text-link" href="#firmware">Ver recursos <svg class="down"><use href="#next"/></svg></a>
+        </div>
+      </div>
+      <div class="dual-copy" inert>
+        <p class="eyebrow">OpenM2 Firmware</p>
+        <h2>Dois caminhos. <br>Um só timbre.</h2>
+        <p class="lead">Deixe a guitarra limpa de um lado e adicione drive e delay do outro. Com a <strong>cadeia dupla</strong>, você decide quanto de cada som chega à saída.</p>
+        <button class="text-link" data-lcd>Explorar o visor <svg class="more"><use href="#add"/></svg></button>
+      </div>
+    </div>
+    <div class="stop" id="firmware"></div>
+  </section>
+
+  <section class="features" id="recursos" aria-labelledby="features-title">
+    <div class="wrap">
+      <div class="section-row"><h2 id="features-title">O que muda na pedaleira.</h2><button class="text-link" data-model>Ver em 3D <svg><use href="#cube"/></svg></button></div>
+      <div class="grid">
+        <button class="tile macro" data-feature="cenas">
+          <img loading="lazy" src="/controles.webp" width="1728" height="1120" alt="">
+          <span class="stat">6 cenas</span><span class="label">Da base ao solo no mesmo preset.</span>
+        </button>
+        <button class="tile" data-feature="cadeia">
+          <svg class="motif" viewBox="0 0 88 54"><path d="M4 27h8q8 0 10-10t10-9h24q8 0 10 9t10 10h8M12 27q8 0 10 10t10 9h24q8 0 10-9t10-10h8"/><g fill="currentColor" stroke="none"><rect x="30" y="1" width="13" height="14" rx="4"/><rect x="47" y="1" width="13" height="14" rx="4"/><rect x="30" y="39" width="13" height="14" rx="4"/><rect x="47" y="39" width="13" height="14" rx="4"/></g></svg>
+          <span class="stat">15 blocos</span><span class="label">Organize seus efeitos em série ou em paralelo.</span>
+        </button>
+        <button class="tile" data-feature="sons">
+          <svg viewBox="0 0 84 53" class="motif sound"><path d="M3 24v5m7-14v22m7-31v38m7-28v22m7-13v4m7-15v25m7-36v47m7-38v28m7-20v12m7-18v24m7-20v16m7-12v8"/></svg>
+          <span class="stat">Novos sons</span><span class="label">De drives e amplificadores a sintetizadores.</span>
+        </button>
+        <button class="tile" data-feature="looper">
+          <svg viewBox="0 0 72 56" class="motif"><path d="M50 6H27a22 22 0 0 0-20 31M22 50h23a22 22 0 0 0 20-31M42 0l9 6-9 8M30 42l-9 8 9 6"/><path d="M27 26v5m6-13v21m6-17v11m6-8v7"/></svg>
+          <span class="stat">30 segundos</span><span class="label">Grave um loop em estéreo e toque por cima.</span>
+        </button>
+        <button class="tile" data-feature="controle">
+          <svg viewBox="0 0 70 56" class="motif"><path d="M13 3v23m0 14v13M35 3v9m0 14v27M57 3v29m0 14v7"/><circle cx="13" cy="33" r="7"/><circle cx="35" cy="19" r="7"/><circle cx="57" cy="39" r="7"/></svg>
+          <span class="stat">Seu controle</span><span class="label">Escolha o que acontece ao pisar ou girar um botão.</span>
+        </button>
+      </div>
+      <p class="note">Recursos da versão beta em desenvolvimento. Toque em um destaque para saber mais.</p>
+    </div>
+  </section>
+
+  <section id="studio" class="studio" aria-labelledby="studio-title">
+    <div class="wrap">
+      <div class="studio-copy">
+        <p class="eyebrow">OpenM2 Studio</p>
+        <h2 id="studio-title">Seu timbre em tela cheia.</h2>
+        <p class="lead">Monte o som no computador. Arraste os efeitos, ajuste cada cena e salve suas ideias, mesmo com a pedaleira desligada.</p>
+      </div>
+      <div class="gallery">
+        <button class="screen" aria-label="Ampliar captura do Studio"><img id="studio-shot" src="/editor-1920x1080.png" alt="Editor OpenM2 em cadeia dupla com os dois caminhos completos" width="1920" height="1080" loading="lazy"><span class="circle"><svg><use href="#large"/></svg></span></button>
+        <div class="gallery-controls">
+          <div class="tabs" role="group" aria-label="Telas do Studio">
+            <button aria-pressed="true">Cadeia dupla</button><button aria-pressed="false">Em série</button><button aria-pressed="false">Equalizador</button>
+          </div>
+          <div class="paddles"><button class="circle prev" aria-label="Tela anterior" disabled><svg><use href="#next"/></svg></button><button class="circle next" aria-label="Próxima tela"><svg><use href="#next"/></svg></button></div>
+        </div>
+        <p class="caption" aria-live="polite"></p>
+      </div>
+    </div>
+  </section>
+
+  <section class="browse" aria-labelledby="tools-title">
+    <div class="wrap">
+      <h2 id="tools-title">Mais do Studio.</h2>
+      <div class="cards">
+        <button class="card" data-feature="biblioteca"><span class="tag">Biblioteca</span><span class="card-title">Traga seus amps e caixas.</span><span class="art waves" aria-hidden="true"></span></button>
+        <button class="card" data-feature="equalizacao"><span class="tag">Análise de áudio</span><span class="card-title">Veja o que você ouve.</span><span class="art spectrum" aria-hidden="true"></span></button>
+        <button class="card" data-feature="presets"><span class="tag">Presets</span><span class="card-title">Guarde cada versão do seu som.</span><span class="art presets" aria-hidden="true"><span>01-C <b>Solo</b></span><span>01-B <b>Refrão</b></span><span>01-A <b>OpenM2</b></span></span></button>
+      </div>
+      <div class="faq" id="duvidas">
+        <h2>Dúvidas frequentes.</h2>
+        <div>
+          <details><summary>Qual pedaleira é compatível?</summary><p>A Sonicake Matribox II padrão (QME-100), com três footswitches e pedal de expressão à direita. A primeira Matribox e a Matribox II Pro (QME-200) ficam fora desta versão.</p></details>
+          <details><summary>Qual é a diferença entre firmware e Studio?</summary><p>O firmware é o programa que roda na pedaleira. O OpenM2 Studio é o aplicativo para Windows onde você prepara timbres, organiza arquivos e edita as cenas no computador.</p></details>
+          <details><summary>Preciso conectar a pedaleira para experimentar?</summary><p>Você pode girar o modelo e navegar pelas cinco telas aqui mesmo. O Studio também tem um modo offline. As edições da cadeia beta ficam como rascunhos no computador.</p></details>
+          <details><summary>O que muda nos presets da beta?</summary><p>A beta organiza 120 presets em 40 bancos de três. O Studio mantém os outros 78 espaços da biblioteca anterior identificados à parte. A bateria e a função Clone da versão de fábrica saem desta edição.</p></details>
+          <details><summary>O que vem por aí no Studio?</summary><p>As prévias do modo Palco mostram como organizar músicas e acompanhar o repertório durante o show. Também estão em estudo a edição de vários presets de uma vez, a calibração de capturas NAM e o Tone Match, que compara seu som com uma referência.</p></details>
+          <details><summary>Já posso instalar o OpenM2?</summary><p>A versão apresentada está em desenvolvimento. Esta página mostra o modelo 3D, telas emuladas do firmware e capturas do Studio offline. Ainda não há um instalador público desta beta aqui.</p></details>
+        </div>
+      </div>
+    </div>
+  </section>
+</main>
+<footer>
+  <div class="wrap">
+    <a href="#inicio" class="brand"><svg><use href="#wave"/></svg><span>Open<b>M2</b></span></a>
+    <div class="directory">
+      <div><h3>Explore</h3><a href="#firmware">Firmware</a><a href="#studio">Studio</a></div>
+      <div><h3>Matribox II</h3><button data-model>Modelo em 3D</button><button data-lcd>Telas da pedaleira</button></div>
+      <div><h3>Projeto</h3><a href="#duvidas">Dúvidas frequentes</a><a href="https://github.com/pedromatosx/openm2-pages">Página no GitHub <svg><use href="#up-right"/></svg></a></div>
+    </div>
+    <div class="legal"><span>OpenM2 é um projeto independente, sem vínculo oficial com a Sonicake.</span><a href="#inicio">Voltar ao topo ↑</a></div>
+  </div>
+</footer>
+<dialog id="detail" aria-labelledby="detail-title"><button class="circle close" aria-label="Fechar"><svg><use href="#add"/></svg></button><div class="detail-body"></div></dialog>
+<dialog id="lightbox" aria-label="Captura ampliada"><button class="circle close" aria-label="Fechar"><svg><use href="#add"/></svg></button><div class="zoom-scroll"><button class="zoom-image" aria-label="Alternar zoom"><img alt=""></button></div></dialog>
+<dialog id="viewer" aria-labelledby="model-title">
+  <button class="circle close" aria-label="Fechar modelo"><svg><use href="#add"/></svg></button>
+  <div class="viewer-content">
+    <h2 id="model-title">Matribox II</h2>
+    <div id="viewport" tabindex="0" role="group" aria-label="Pedaleira em 3D. Use as setas para girar e mais ou menos para ajustar o zoom.">
+      <img class="backup" draggable="false" alt="Matribox II em perspectiva" src="/matribox.webp">
+    </div>
+    <div class="viewer-bar">
+      <p id="status" role="status">Preparando a vista interativa…</p>
+      <div class="tabs views" role="group" aria-label="Ângulo da pedaleira"><button>Frente</button><button>Visor</button><button>Superior</button><button>Traseira</button></div>
+      <div class="zoom-buttons"><button class="circle" aria-label="Afastar"><svg><use href="#minus"/></svg></button><button class="circle" aria-label="Aproximar"><svg><use href="#add"/></svg></button></div>
+      <div class="tabs displays" role="group" aria-label="Conteúdo do visor"><button>Preset duplo</button><button>Editor duplo</button><button>Cenas</button><button>Preset em série</button><button>Editor em série</button></div>
+    </div>
+  </div>
+</dialog>
+<script type="module" src="./main.js"></script>
+</body>
+</html>
