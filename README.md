@@ -2,7 +2,7 @@
 
 [Explorar a Matribox II no navegador](https://pedromatosx.github.io/openm2-pages/)
 
-Página de apresentação do OpenM2 para a Sonicake Matribox II padrão (QME-100). Projeto independente em desenvolvimento.
+Página de apresentação do OpenM2 1.0 para a Matribox II padrão (QME-100). Projeto independente, sem vínculo com a Sonicake.
 
 ## Experiência
 
@@ -11,7 +11,7 @@ Página de apresentação do OpenM2 para a Sonicake Matribox II padrão (QME-100
 - Selecione **Visor** e toque na tela para avançar entre cinco telas de demonstração. As texturas foram redesenhadas em 2880 × 1632 a partir da interface emulada de 480 × 272.
 - A galeria do Studio mostra capturas reais em 1920 × 1080, feitas offline. Selecione uma imagem para ampliar.
 
-Este repositório contém o site e seus recursos visuais. A página não se conecta à pedaleira nem distribui firmware ou instaladores.
+Este repositório contém o site e seus recursos visuais. A página não se conecta à pedaleira e ainda não vende nem distribui firmware ou instaladores.
 
 ## Desenvolvimento
 
