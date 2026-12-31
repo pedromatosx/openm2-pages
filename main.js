@@ -58,12 +58,13 @@ function update(time){
   const dt=previous?Math.min(.08,(time-previous)/1000):1/60
   const gap=scrollProgress-destination
   // Dampen wheel notches on the product stage without taking over native scrolling.
-  const settle=reduce.matches || scrollY>range+h*.2 || (Math.abs(gap)<.0003 && Math.abs(speed)<.009)
+  const settle=reduce.matches || scrollY>range+h || (Math.abs(gap)<.00006 && Math.abs(speed)<.0008)
   if(settle){
     previous=speed=0
     scrollProgress=destination
   }else{
-    const rate=22, decay=Math.exp(-rate*dt)
+    // Slow enough to blend one wheel notch into the next, quick enough to feel attached.
+    const rate=9, decay=Math.exp(-rate*dt)
     const step=(speed+rate*gap)*dt
     scrollProgress=clamp(destination+(gap+step)*decay)
     speed=(speed-rate*step)*decay

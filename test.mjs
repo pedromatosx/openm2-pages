@@ -26,7 +26,7 @@ try {
   }
   await p.goto(base,{waitUntil:'load',timeout:60000})
   await p.evaluate(async()=>{await document.fonts.ready;await document.querySelector('#frame').decode()})
-  assert.equal(await p.title(),'OpenM2 — Firmware e Studio para a Matribox II')
+  assert.equal(await p.title(),'OpenM2 1.0 — Firmware e Studio para a Matribox II')
   await shot('inicio')
   if(mode==='layout'){
     for(const [w,h] of [[320,568],[360,640],[375,667],[390,844],[412,915],[500,730],[560,680],[680,740],[700,720],[720,600],[768,1024],[820,1180],[821,768],[852,393],[915,412],[1024,768],[1200,600],[1280,720],[1366,768],[1440,900],[1680,1050],[1920,1080],[2560,1440]]){

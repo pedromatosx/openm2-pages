@@ -1,8 +1,9 @@
-const last=144
-const run=12
+const last=288
+const run=24
 
 // Only retain a short window of decoded frames. A complete decoded orbit
-// would need almost 1 GB. The compressed runs take about 8 MB in total.
+// would need almost 2 GB. The compressed runs take about 16 MB in total;
+// small screens and data savers skip the in-between poses and stay at 8 MB.
 export function orbit(poster,asset,reduce){
   const container=poster.parentElement
   const canvas=document.createElement('canvas')
@@ -20,10 +21,14 @@ export function orbit(poster,asset,reduce){
   end.alt=''
   end.decoding='async'
   const saver=Boolean(navigator.connection?.saveData)
+  const step=small||saver?2:1
   const packs=new Map(),raw=new Map(),ready=new Map(),pending=new Set()
-  const forward=small?7:11,back=small?3:5
+  const forward=small?7:16,back=small?3:6,decoders=small?3:5
   let pos=0,dir=1,visible=poster,painted=0,loading=0,scheduled=0,started=false,topReady=false
-  let lastMix=0
+  // Poses per second: a full turn takes at least about 0.7 s, longer where decoding is slow.
+  // `cost` is the decode time in seconds.
+  const pace=()=>Math.max(90,Math.min(420,1.6*decoders/cost))
+  let goal=0,clock=0,budget=0,cost=.015,resting=0
   canvas.dataset.frame='0'
   function show(layer,index){
     if(visible!==layer){
@@ -37,46 +42,66 @@ export function orbit(poster,asset,reduce){
   function queue(){
     if(!scheduled)scheduled=requestAnimationFrame(draw)
   }
-  function draw(){
-    scheduled=0
-    if(!pos || reduce.matches){show(poster,0);return}
-    if(pos===last && topReady){show(end,last);return}
-    const lo=Math.floor(pos),hi=Math.ceil(pos)
-    const mix=pos-lo
-    if(lo!==hi && ready.has(lo) && ready.has(hi)){
-      if(painted===pos && mix===lastMix)return
-      // Add the two premultiplied layers, preserving transparency at the silhouette.
-      ctx.clearRect(0,0,canvas.width,canvas.height)
-      ctx.globalAlpha=1-mix
-      ctx.drawImage(ready.get(lo),0,0,canvas.width,canvas.height)
+  const source=k=>k===0?poster:k===last?(topReady?end:null):ready.get(k)
+  // Closest available pair around a pose; wider pairs cover poses still being decoded.
+  function pair(at){
+    for(let span=step;span<=2;span*=2){
+      const lo=span*Math.floor(at/span),hi=span*Math.ceil(at/span)
+      if(source(lo) && source(hi))return [lo,hi]
+    }
+  }
+  function paint(lo,hi,at){
+    if(lo===hi && lo===0)return show(poster,0)
+    if(lo===hi && lo===last)return show(end,last)
+    const mix=hi===lo?0:(at-lo)/(hi-lo)
+    // Add the two premultiplied layers, preserving transparency at the silhouette.
+    ctx.clearRect(0,0,canvas.width,canvas.height)
+    ctx.globalAlpha=1-mix
+    ctx.drawImage(source(lo),0,0,canvas.width,canvas.height)
+    if(mix){
       ctx.globalCompositeOperation='lighter'
       ctx.globalAlpha=mix
-      ctx.drawImage(ready.get(hi),0,0,canvas.width,canvas.height)
+      ctx.drawImage(source(hi),0,0,canvas.width,canvas.height)
       ctx.globalCompositeOperation='source-over'
-      ctx.globalAlpha=1
-      lastMix=mix
-      show(canvas,pos)
+    }
+    ctx.globalAlpha=1
+    show(canvas,at)
+  }
+  // The pedal always travels through the poses on the way. It may fall behind, but never cuts across.
+  function draw(time){
+    scheduled=0
+    if(reduce.matches){pos=goal=0;show(poster,0);return}
+    const dt=Math.min(.05,Math.max(0,(time-clock)/1000))
+    clock=time
+    if(pos===goal){
+      if(painted!==pos){const at=pair(pos);if(at)paint(...at,pos)}
       return
     }
-    // When a download is late, retain the last painted pose until a nearer one exists.
-    let best=painted
-    for(const k of ready.keys())if(Math.abs(k-pos)<Math.abs(best-pos))best=k
-    if(topReady && last-pos<Math.abs(best-pos))best=last
-    if(pos<Math.abs(best-pos))best=0
-    if(best===painted)return
-    if(!best)show(poster,0)
-    else if(best===last)show(end,last)
+    dir=goal>pos?1:-1
+    const gap=Math.abs(goal-pos)
+    budget=Math.min(run,budget+pace()*dt)
+    const want=gap<=budget?goal:pos+dir*budget
+    const at=pair(want)
+    let moved=false
+    if(at){pos=want;paint(...at,pos);moved=true}
     else{
-      ctx.clearRect(0,0,canvas.width,canvas.height)
-      ctx.drawImage(ready.get(best),0,0,canvas.width,canvas.height)
-      show(canvas,best)
+      // Nothing around that pose yet: take the next decoded one, once there was time to reach it.
+      let next=-1
+      for(const k of [0,...ready.keys(),last]){
+        const far=(k-pos)*dir
+        if(far>0 && far<=gap && source(k) && (next<0 || far<(next-pos)*dir))next=k
+      }
+      if(next>=0 && (next-pos)*dir<=budget){pos=next;paint(pos,pos,pos);moved=true}
     }
+    if(moved)budget=0
+    pump()
+    if(pos!==goal)queue()
   }
   function parse(bytes){
     const view=new DataView(bytes)
     for(let i=0;i<bytes.byteLength;){
-      const k=view.getUint8(i),size=view.getUint32(i+1,true)
-      i+=5
+      const k=view.getUint16(i,true),size=view.getUint32(i+2,true)
+      i+=6
       if(k<=0 || k>=last || !size || i+size>bytes.byteLength)throw Error('Invalid orbit data')
       raw.set(k,new Blob([new Uint8Array(bytes,i,size)],{type:'image/webp'}))
       i+=size
@@ -85,7 +110,7 @@ export function orbit(poster,asset,reduce){
   function load(key){
     packs.set(key,'loading')
     loading++
-    fetch(asset('orbita/hd-'+key+'.bin'),{priority:key===0?'auto':'low'})
+    fetch(asset('orbita/v2-'+key+'.bin'),{priority:key===0?'auto':'low'})
       .then(res=>{if(!res.ok)throw Error(res.status);return res.arrayBuffer()})
       .then(bytes=>{parse(bytes);packs.set(key,'ready')})
       .catch(()=>packs.set(key,'failed'))
@@ -94,6 +119,7 @@ export function orbit(poster,asset,reduce){
   async function decode(k){
     const blob=raw.get(k)
     pending.add(k)
+    const began=performance.now()
     let image
     try{
       if(window.createImageBitmap){
@@ -105,6 +131,7 @@ export function orbit(poster,asset,reduce){
         finally{URL.revokeObjectURL(url)}
       }
       ready.set(k,image)
+      cost+=((performance.now()-began)/1000-cost)*.1
     }catch{raw.delete(k)}
     finally{
       pending.delete(k)
@@ -117,27 +144,30 @@ export function orbit(poster,asset,reduce){
     const region=Math.min(12,1+Math.floor(pos/run))
     // Fetch the coarser path first so a quick scroll can always skip ahead.
     const order=[0,region]
-    if(!saver)for(let i=1;i<12;i++)order.push(region+dir*i,region-dir*i)
-    for(const id of order){
-      if(loading>=3)break
-      if(id>=0 && id<=12 && !packs.has(id))load(id)
+    if(!saver){
+      for(let i=1;i<12;i++)order.push(region+dir*i,region-dir*i)
+      if(step===1)for(let i=0;i<12;i++)order.push(12+region+dir*i,12+region-dir*i)
     }
-    const first=Math.round(pos)
-    const near=[first,Math.floor(pos),Math.ceil(pos)]
-    for(let i=1;i<=forward;i++){
-      near.push(first+dir*i)
-      if(i<=back)near.push(first-dir*i)
-    }
+    order.forEach((id,n)=>{
+      const between=!saver && n>=24
+      if(loading<3 && id>=(between?13:0) && id<=(between?24:12) && !packs.has(id))load(id)
+    })
+    // Far from the goal, decode every second or fourth pose so the picture keeps up.
+    const gap=Math.abs(goal-pos)
+    const every=gap<=forward*step/2?step:Math.max(step,2)
+    const first=every*(dir>0?Math.floor(pos/every):Math.ceil(pos/every))
+    const near=[]
+    for(let i=0;i<=forward;i++)near.push(first+dir*i*every)
+    for(let i=1;i<=back;i++)near.push(first-dir*i*step)
     // Include nearby coarse poses when the corresponding run hasn't arrived.
-    if(!raw.has(first) && first>0 && first<last){
-      near.push(run*Math.round(pos/run),run*Math.ceil(pos/run),run*Math.floor(pos/run))
-    }
-    for(const [k,image] of ready)if(!near.includes(k)){
+    if(!raw.has(first+dir*every))near.push(run*Math.floor(pos/run),run*Math.ceil(pos/run),run*Math.ceil(pos/run)+dir*run)
+    const from=Math.min(...near),to=Math.max(...near)
+    for(const [k,image] of ready)if(k<from || k>to){
       image.close?.()
       ready.delete(k)
     }
     for(const k of near){
-      if(pending.size>=3)break
+      if(pending.size>=decoders)break
       if(raw.has(k) && !ready.has(k) && !pending.has(k))decode(k)
     }
   }
@@ -160,15 +190,30 @@ export function orbit(poster,asset,reduce){
       ready.clear()
     }else{warm();pump()}
   })
+  // At rest, glide to the nearest whole pose instead of jumping, so the still image is sharp.
+  function rest(){
+    resting=0
+    const target=step*Math.round(goal/step)
+    if(pos===goal){
+      const gap=target-goal
+      goal=Math.abs(gap)<.012?target:goal+gap*.14
+      if(goal===pos)return
+      queue()
+    }
+    resting=requestAnimationFrame(rest)
+  }
+  let asked=0
   return (progress,settled)=>{
-    let next=progress*last
-    if(settled)next=Math.round(next)
-    if(next===pos)return
-    dir=next>pos?1:-1
-    pos=next
-    if(pos>0)start()
+    if(settled && progress===asked){
+      if(!resting)rest()
+      return
+    }
+    if(resting){cancelAnimationFrame(resting);resting=0}
+    asked=progress
+    goal=progress*last
+    if(goal>0)start()
     pump()
-    if(scheduled)cancelAnimationFrame(scheduled)
-    draw()
+    if(pos!==goal || painted!==pos)queue()
+    if(settled)rest()
   }
 }

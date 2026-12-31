@@ -1,21 +1,22 @@
 import { defineConfig } from 'vite'
 import { readFileSync } from 'node:fs'
 
-// A preview set at regular intervals, then twelve short runs of adjacent poses.
+// Poses are numbered 0-288. Even ones come from frames/, the ones in between from meios/.
+// Group 0 is a preview set at regular intervals, 1-12 are short runs, 13-24 fill the gaps.
 // Keep the original Blender WebPs byte-for-byte, grouped to reduce round trips.
 function orbitPacks(){
   const files=new Map()
-  for(let group=0;group<=12;group++){
-    const chunks=[]
-    for(let j=1;j<12;j++){
-      const i=group===0?j*12:(group-1)*12+j
-      const bytes=readFileSync(new URL('./frames/'+String(i).padStart(2,'0')+'.webp',import.meta.url))
-      const header=Buffer.alloc(5)
-      header.writeUInt8(i)
-      header.writeUInt32LE(bytes.length,1)
+  for(let group=0;group<=24;group++){
+    const chunks=[],between=group>12
+    for(let j=between?0:1;j<12;j++){
+      const i=group===0?j*12:(group-(between?13:1))*12+j
+      const bytes=readFileSync(new URL((between?'./meios/':'./frames/')+String(i).padStart(2,'0')+'.webp',import.meta.url))
+      const header=Buffer.alloc(6)
+      header.writeUInt16LE(i*2+(between?1:0))
+      header.writeUInt32LE(bytes.length,2)
       chunks.push(header,bytes)
     }
-    files.set('orbita/hd-'+group+'.bin',Buffer.concat(chunks))
+    files.set('orbita/v2-'+group+'.bin',Buffer.concat(chunks))
   }
   return {
     name:'openm2-orbit',
