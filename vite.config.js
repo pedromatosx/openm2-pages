@@ -7,7 +7,15 @@ import { readFileSync } from 'node:fs'
 function orbitPacks(){
   const files=new Map()
   for(let group=0;group<=24;group++){
-    const chunks=[],between=group>12
+    const chunks=[],film=[],between=group>12
+    // The same groups as H.264 key frames, plus the first and last poses in the preview set.
+    const add=k=>{
+      const bytes=readFileSync(new URL('./giro/'+k+'.264',import.meta.url)),header=Buffer.alloc(6)
+      header.writeUInt16LE(k)
+      header.writeUInt32LE(bytes.length,2)
+      film.push(header,bytes)
+    }
+    if(!group){add(0);add(288)}
     for(let j=between?0:1;j<12;j++){
       const i=group===0?j*12:(group-(between?13:1))*12+j
       const bytes=readFileSync(new URL((between?'./meios/':'./frames/')+String(i).padStart(2,'0')+'.webp',import.meta.url))
@@ -15,8 +23,10 @@ function orbitPacks(){
       header.writeUInt16LE(i*2+(between?1:0))
       header.writeUInt32LE(bytes.length,2)
       chunks.push(header,bytes)
+      add(i*2+(between?1:0))
     }
     files.set('orbita/v2-'+group+'.bin',Buffer.concat(chunks))
+    files.set('orbita/h-'+group+'.bin',Buffer.concat(film))
   }
   return {
     name:'openm2-orbit',

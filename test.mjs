@@ -59,10 +59,10 @@ try {
   }else{
     assert.equal(await p.evaluate(()=>performance.getEntriesByType('resource').some(e=>e.name.endsWith('.glb'))),false)
     await p.evaluate(()=>scrollTo(0,innerHeight*.72))
-    await p.waitForFunction(()=>!document.querySelector('canvas.orbit').hidden && +document.querySelector('canvas.orbit').dataset.frame>1)
+    await p.waitForFunction(()=>document.querySelector('canvas.orbit:not([hidden])') && +document.querySelector('canvas[data-frame]').dataset.frame>1)
     await p.waitForTimeout(650)
-    assert.ok(await $('canvas.orbit').isVisible())
-    assert.ok(await $('canvas.orbit').evaluate(el=>Math.abs(el.getBoundingClientRect().x-el.parentElement.getBoundingClientRect().x)<1))
+    assert.ok(await $("canvas.orbit:not([hidden])").isVisible())
+    assert.ok(await $("canvas.orbit:not([hidden])").evaluate(el=>Math.abs(el.getBoundingClientRect().x-el.parentElement.getBoundingClientRect().x)<1))
     await shot('giro')
     if(small)await $('.menu').click()
     await $('#links a[href="#firmware"]').click()

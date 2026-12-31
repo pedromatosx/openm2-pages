@@ -33,7 +33,7 @@ nav a[aria-current],nav a:hover{color:white}
 .github svg{width:17px;height:17px}
 .github .external{width:14px;height:14px;margin-left:-4px}
 .menu{display:none}
-.film{position:relative;height:330svh;--size:min(72vw,111svh,1190px);--center:calc(48svh - 1vw)}
+.film{position:relative;height:230svh;--size:min(72vw,111svh,1190px);--center:calc(48svh - 1vw)}
 .stage{position:sticky;top:0;isolation:isolate;overflow:hidden;height:100svh;min-height:540px;background:black}
 .scenery{position:absolute;inset:0;pointer-events:none}
 .scenery>*,.pedal{position:absolute;top:var(--center);left:50%;width:var(--size);translate:-50% -50%}
@@ -157,7 +157,7 @@ dialog::backdrop{background:rgba(0,0,0,.73);backdrop-filter:blur(14px)}
 .detail-body h2{font-size:clamp(32px,4vw,48px);max-width:92%;margin-bottom:24px}
 .detail-body p:not(.eyebrow){color:#c6c6cb;font-size:18px;margin-top:16px}
 .detail-body .text-link{margin-top:16px}
-.detail-body img{margin:24px 0;border-radius:16px;width:100%}
+.detail-body img{margin:24px 0;border-radius:16px;width:100%;height:auto}
 #lightbox,#viewer{width:100%;height:100dvh;max-height:100dvh;inset:0;background:black;border:0;border-radius:0}
 #lightbox .close,#viewer .close{position:fixed;right:max(0px,env(safe-area-inset-right));top:env(safe-area-inset-top)}
 .zoom-scroll{height:100%;display:grid;overflow:auto;overscroll-behavior:contain}
@@ -242,7 +242,7 @@ dialog::backdrop{background:rgba(0,0,0,.73);backdrop-filter:blur(14px)}
  #links{display:none}
  .expanded #links{position:absolute;display:flex;flex-direction:column;align-items:stretch;left:0;right:0;top:62px;background:#181819;box-shadow:0 0 0 1px #333;border-radius:18px;gap:0;padding:15px 22px}
  #links a{font-size:18px;padding:12px 0}
- .film{--size:min(100vw,75svh);--center:42svh;height:300svh}
+ .film{--size:min(100vw,75svh);--center:42svh;height:230svh}
  .lettering{top:calc(var(--center) - var(--size)*.23);width:calc(var(--size)*.94);transform:scaleY(1.22);transform-origin:center bottom}
  .hero-copy{top:calc(var(--center) + var(--size)*.245 + 1svh)}
  h1{font-size:clamp(40px,min(11.8vw,7.3svh),62px);max-width:94%;line-height:1.045;margin:auto}
@@ -371,7 +371,20 @@ dialog::backdrop{background:rgba(0,0,0,.73);backdrop-filter:blur(14px)}
 .fx-list h4{margin:0 0 12px;font-size:15px;font-weight:600;color:var(--amber)}
 .fx-list li{padding:5px 0;color:#d1d1d6}
 .leaves{margin-top:88px;padding-top:32px;border-top:1px solid #2a2a2c}
-.leaves p{max-width:760px;margin-top:14px;color:#a1a1a6}
+.leaves p,.leaves ul{max-width:760px;margin-top:14px;color:#a1a1a6}
+.leaves ul{padding-left:20px}
+.leaves li{padding:4px 0}
+.gain-list p,.detail-body p:not(.eyebrow),details p,.leaves p,.buy .lead{text-align:justify;hyphens:auto}
+.shortcuts{display:grid;grid-template-columns:1fr 1fr;gap:0 8%;margin:32px 0 0}
+.shortcuts div{padding:20px 0;border-top:1px solid #2a2a2c}
+.shortcuts dt kbd:first-child{margin-left:0}
+.shortcuts dt{font-weight:600;color:var(--light);line-height:1.7}
+.shortcuts dd{margin:6px 0 0;color:#a1a1a6}
+.gains .lead,.buy .lead{max-width:760px}
+kbd{display:inline-block;margin:0 3px;font:600 .82em/1 var(--display);letter-spacing:.02em;padding:6px 9px;border-radius:7px;background:#2c2c2f;color:var(--amber);box-shadow:inset 0 -1px 0 #0008,0 0 0 1px #3a3a3d}
+.detail-body ul{margin:18px 0 0;padding:0;list-style:none}
+.detail-body li{position:relative;padding:11px 0 11px 22px;border-top:1px solid #303033;color:#d8d8dd;font-size:17px;line-height:1.4}
+.detail-body li:before{content:"";position:absolute;left:2px;top:1.18em;width:6px;height:6px;border-radius:9px;background:var(--amber)}
 .buy{padding:clamp(92px,11vw,160px) 0;background:#1b1b1d}
 .price{margin-top:34px;font:600 clamp(52px,6vw,84px)/1 var(--display);letter-spacing:-.05em;color:var(--amber)}
 .soon{display:inline-block;margin-top:30px;padding:12px 20px;border-radius:14px;background:#2c2c2f;color:#e5e5ea;font-weight:520}
@@ -380,8 +393,9 @@ dialog::backdrop{background:rgba(0,0,0,.73);backdrop-filter:blur(14px)}
 .steps li:before{content:counter(passo);display:block;margin-bottom:12px;font:600 26px/1 var(--display);color:var(--amber)}
 .steps b{color:var(--light);font-weight:600}
 @media(max-width:820px){
- .gain-list,.steps{grid-template-columns:1fr}
+ .gain-list,.steps,.shortcuts{grid-template-columns:1fr}
  .fx-list{grid-template-columns:1fr 1fr}
  .compare th,.compare td{padding:15px 16px}
 }
 .soon a{color:var(--amber)}
+@media(min-width:701px) and (max-width:900px) and (max-height:700px){h1{font-size:min(5.9vw,7svh)}}

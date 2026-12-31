@@ -51,6 +51,54 @@ function measure(){
   speed=previous=0
   draw()
 }
+// On the product stage the wheel drives the turn, and the page moves with it, one to one.
+// Extra wheel travel stops at the end of the turn; the page is released once it is complete.
+let glide=null, released=0
+function wheel(e){
+  if(reduce.matches || e.ctrlKey || e.defaultPrevented || !e.deltaY || Math.abs(e.deltaX)>Math.abs(e.deltaY) || document.querySelector('dialog[open]'))return
+  const {range,h}=geom
+  const delta=e.deltaY*(e.deltaMode===1?33:e.deltaMode===2?h:1)
+  const at=glide?glide.at:scrollY
+  if(!glide){
+    if(delta>0 ? at>=range-1 : at<=0 || at+delta>=range){
+      // Absorb what is left of the gesture that finished the turn.
+      if(delta>0 && at<range+2 && e.timeStamp<released && e.cancelable)e.preventDefault()
+      return
+    }
+    if(!e.cancelable)return
+    glide={at,to:at,v:0,time:0}
+  }
+  e.preventDefault()
+  // Reversing answers at once instead of first undoing the queued travel.
+  if((glide.to-glide.at)*delta<0)glide.to=glide.at
+  glide.to=Math.min(range,Math.max(0,glide.to+delta*1.35))
+  draw()
+}
+function follow(time){
+  const {range}=geom
+  const dt=glide.time?Math.min(.05,(time-glide.time)/1000):1/60
+  glide.time=time
+  const rate=15, decay=Math.exp(-rate*dt), gap=glide.at-glide.to
+  const step=(glide.v+rate*gap)*dt
+  // Never faster than the picture can turn (the middle of the ramp runs 1.8x), so both arrive together.
+  const top=.56*range*renderFrame.pace()*dt
+  const next=glide.to+(gap+step)*decay
+  const moved=Math.max(-top,Math.min(top,next-glide.at))
+  glide.v=moved===next-glide.at?(glide.v-rate*step)*decay:moved/dt
+  glide.at+=moved
+  if(Math.abs(glide.to-glide.at)<.4 && Math.abs(glide.v)<12)glide.at=glide.to
+  glide.set=glide.at
+  scrollTo({top:glide.at,behavior:'instant'})
+  glide.set=scrollY
+  const done=glide.at===glide.to && !renderFrame.behind()
+  scrollProgress=clamp(glide.at/range)
+  speed=previous=0
+  if(done){
+    if(glide.at>=range)released=time+160
+    glide=null
+  }else draw()
+  return done
+}
 function update(time){
   queued=false
   const {range,scale,dx,dy,stops,h,mobile}=geom
@@ -58,13 +106,15 @@ function update(time){
   const dt=previous?Math.min(.08,(time-previous)/1000):1/60
   const gap=scrollProgress-destination
   // Dampen wheel notches on the product stage without taking over native scrolling.
-  const settle=reduce.matches || scrollY>range+h || (Math.abs(gap)<.00006 && Math.abs(speed)<.0008)
-  if(settle){
+  const led=Boolean(glide), arrived=led && follow(time)
+  const settle=led ? arrived : reduce.matches || scrollY>range+h || (Math.abs(gap)<.00006 && Math.abs(speed)<.0008)
+  if(led);
+  else if(settle){
     previous=speed=0
     scrollProgress=destination
   }else{
     // Slow enough to blend one wheel notch into the next, quick enough to feel attached.
-    const rate=9, decay=Math.exp(-rate*dt)
+    const rate=18, decay=Math.exp(-rate*dt)
     const step=(speed+rate*gap)*dt
     scrollProgress=clamp(destination+(gap+step)*decay)
     speed=(speed-rate*step)*decay
@@ -106,21 +156,39 @@ function update(time){
 }
 function draw(){if(!queued){queued=true;requestAnimationFrame(update)}}
 window.addEventListener('resize',measure)
-window.addEventListener('scroll',draw,{passive:true})
+window.addEventListener('scroll',()=>{
+  // The scrollbar, keyboard and links take over from the wheel.
+  if(glide && Math.abs(scrollY-glide.set)>2)glide=null
+  draw()
+},{passive:true})
+window.addEventListener('wheel',wheel,{passive:false})
 reduce.addEventListener('change',measure)
 new ResizeObserver(measure).observe(stage)
 measure()
 document.fonts.ready.then(measure)
 
+// title, picture, summary, details
 const features={
- cenas:['Seis cenas por preset.','Salve um som de base e crie até seis variações. Para o refrão, abra o som com chorus. Para o solo, aumente o volume e traga o delay.','Escolha quais ajustes mudam por cena e quais ficam iguais. Você também pode decidir se o preset recupera as últimas mudanças ao voltar a ele.'],
- cadeia:['Uma cadeia do seu jeito.','Em série, o som passa por um efeito de cada vez. Em Dual, ele se divide em dois caminhos que voltam a se encontrar. Você pode misturar dois gabinetes e ajustar a posição de cada caminho no estéreo.','São 15 blocos, com uma segunda modulação, um segundo delay e um segundo reverb. O medidor na tela indica quanto processamento ainda está livre.'],
- sons:['Mais cores para a guitarra.','São 25 efeitos novos: chorus, tremolos, rotary, delays, reverbs, harmonias e pitch. Os efeitos de sintetizador e órgão dão outra voz às notas da guitarra.','Experimente as capturas NAM de amplificadores e os impulsos de caixas. Use o Freeze para sustentar um acorde enquanto improvisa. Com a opção de cauda, as últimas repetições do delay e a ambiência do reverb continuam soando depois que você desliga o efeito.'],
- looper:['Feche o loop na hora certa.','Marque o tempo no Tap e grave. Se você pisar um pouco antes ou depois, o fim do loop vai para a batida. Sem tempo marcado, a pedaleira compara as palhetadas do começo e do fim e corrige a diferença.','O looper estéreo grava até 30 segundos, e você pode tocar por cima. O estéreo preserva a separação entre esquerda e direita, inclusive quando você usa efeitos diferentes em cada lado.'],
- controle:['Um movimento, vários ajustes.','Associe o pedal de expressão a vários parâmetros. Em uma única pisada, você pode aumentar o ganho e reduzir o reverb.','Personalize os botões giratórios e a chave CTRL. Combine A + B ou B + C e escolha ações diferentes para um toque rápido e para um toque longo. No menu em português, o botão DRUM dá acesso aos ajustes da pedaleira.'],
- biblioteca:['Traga seus amps e caixas.','As capturas NAM reproduzem características de amplificadores e pedais. Os arquivos de impulso, ou IRs, trazem o som de caixas e microfones.','No Studio, importe os arquivos, dê um nome a cada um e envie pelo cabo. A pedaleira guarda até 20 capturas NAM e mais 10 IRs longas.'],
- equalizacao:['Encontre a frequência certa.','Acompanhe os graves, médios e agudos de um arquivo de áudio no analisador. Congele o gráfico, confira os picos e escute uma prévia do ajuste no computador.','Use o equalizador do preset para mudar um timbre específico. No equalizador global, compare dois ajustes para adaptar o conjunto ao ambiente.'],
- presets:['Cada ideia no seu lugar.','Busque um preset pelo nome ou pelo banco. Ajuste a base, crie variações para as cenas e salve uma cópia para testar outras combinações.','O Studio organiza arquivos e rascunhos no computador. Você pode desfazer e refazer edições. Em Dispositivo, confira a identificação e a compatibilidade da pedaleira e encontre o backup.']
+ cenas:['Seis cenas por preset','visor-cenas','Cada preset guarda até seis versões do seu som. Você troca de uma para outra com o pé, sem sair do preset.',
+  ['Use uma cena para a base, outra para o refrão e outra para o solo','Cada cena pode ligar e desligar efeitos e mudar ganho, volume e outros ajustes','Dê um nome e uma cor a cada uma; o LED do footswitch acende nessa cor','Escolha quais ajustes mudam com a cena e quais ficam iguais em todas']],
+ cadeia:['Dois caminhos de som','visor','No modo Dual, a guitarra se divide em dois caminhos e se junta no final. Você pode usar um amplificador limpo de um lado e um com drive do outro.',
+  ['Dois amplificadores e dois gabinetes no mesmo preset','Volume e posição estéreo separados para cada caminho','15 blocos, com segunda modulação, segundo delay e segundo reverb','O medidor DSP mostra quanto processamento ainda está livre']],
+ sons:['25 efeitos novos','visor-sons','Além dos efeitos da Matribox, você ganha mais 25, com 257 timbres prontos para começar.',
+  ['Chorus, vibe, rotary e tremolo','Delays e reverbs em estéreo','Pitch para baixar a afinação, subir oitavas e criar harmonias, também em acordes','Sintetizador e órgão tocados pela guitarra','Freeze, que segura um acorde enquanto você toca por cima']],
+ looper:['Looper que corrige o tempo','visor-looper','Se você pisar um pouco antes ou depois, a pedaleira ajusta o fim da gravação para o loop não sair do ritmo.',
+  ['Com o tempo marcado no Tap, o loop fecha na batida mais próxima','Sem tempo marcado, ela compara as palhetadas do começo e do fim','No modo Livre, o loop fecha exatamente onde você pisar','Até 30 segundos em estéreo, com gravação por cima']],
+ controle:['Pedal, botões e footswitches','visor-controle','O pedal de expressão pode mudar vários ajustes ao mesmo tempo. Por exemplo: aumentar o ganho e diminuir o reverb.',
+  ['Até três ajustes para cada posição do pedal (A e B) e mais três no EXP 2','O wah pode ligar quando você move o pedal e desligar quando para','Cada footswitch tem uma função no toque e outra ao segurar','Os três botões da tela principal controlam os ajustes que você escolher']],
+ atalhos:['Atalhos para mudar tudo mais rápido','visor-atalhos','Segure GLOBAL e mexa no que você quer configurar. A pedaleira abre a tela certa, sem passar por menus.',
+  ['GLOBAL + girar um botão: escolhe o que ele controla','GLOBAL + girar um ajuste do efeito: liga esse ajuste ao pedal','GLOBAL + pisar em A, B ou C: configura aquele footswitch','Segurar PARA na cadeia: move o bloco de lugar','Segurar MOD, DLY ou RVB: liga ou desliga o efeito']],
+ nam:['Capturas NAM A2 Lite','visor-nam','Uma captura NAM copia o som de um amplificador ou pedal real. Você escolhe o arquivo no Studio e envia pelo cabo.',
+  ['20 espaços na pedaleira, com o nome que você der','Funcionam em 44,1 kHz, a taxa de áudio da pedaleira','Arquivos em 48 kHz são convertidos pelo Studio antes do envio','Até duas capturas no mesmo preset, conforme o processamento livre','Ajustes de Gain, Tone e Volume para cada uma']],
+ biblioteca:['Capturas NAM e IRs','','Escolha o arquivo no computador, dê um nome e envie pelo cabo USB. A captura copia o som de um amplificador; a IR copia o som da caixa e do microfone.',
+  ['20 espaços para capturas NAM A2 Lite','10 espaços para IRs longas, de até 4.096 amostras','Conversão automática para 44,1 kHz']],
+ equalizacao:['Analisador e equalizador','','Abra um arquivo de áudio e veja quanto ele tem de graves, médios e agudos.',
+  ['Congele o gráfico para comparar os picos','Ouça o ajuste no computador antes de enviar','Use o EQ do preset para um som ou o EQ global para todos']],
+ presets:['Presets no computador','','Busque pelo nome ou pelo banco, edite e salve quantas versões quiser.',
+  ['Desfaça e refaça alterações','Edite as cenas sem a pedaleira por perto','Guarde cópias e envie de volta quando precisar']]
 }
 const info=$('#detail'), box=$('#lightbox'), viewer=$('#viewer')
 all('dialog').forEach(d=>{
@@ -134,11 +202,11 @@ all('[data-feature]').forEach(btn=>{
   btn.insertAdjacentHTML('beforeend','<span class="plus"><svg><use href="#add"/></svg></span>')
   btn.onclick=()=>{
     const key=btn.dataset.feature
-    const [heading,...paragraphs]=features[key]
-    const image=key==='cadeia'?'<img alt="Dois caminhos de sinal no visor do editor" src="'+asset('visor.webp')+'">':''
+    const [heading,picture,summary,points]=features[key]
+    const image=picture?'<img alt="Tela da pedaleira: '+heading+'" width="1620" height="1040" src="'+asset(picture+'.webp')+'">':''
     const app=btn.classList.contains('card')
-    $('.detail-body').innerHTML='<p class="eyebrow">OpenM2 '+(app?'Studio':'Firmware')+'</p><h2 id="detail-title">'+heading+'</h2>'+image+paragraphs.map(t=>'<p>'+t+'</p>').join('')+
-      '<button class="text-link">'+(app?'Ver no Studio':'Explorar o visor')+'<svg><use href="#next"/></svg></button>'
+    $('.detail-body').innerHTML='<p class="eyebrow">OpenM2 '+(app?'Studio':'Firmware')+'</p><h2 id="detail-title">'+heading+'</h2>'+image+'<p>'+summary+'</p><ul>'+points.map(t=>'<li>'+t+'</li>').join('')+'</ul>'+
+      '<button class="text-link">'+(app?'Ver no Studio':'Ver as telas')+'<svg><use href="#next"/></svg></button>'
     $('.detail-body button').onclick=()=>{
       info.close()
       if(app){showStudio(key==='equalizacao'?2:0);$('.gallery').scrollIntoView({block:'center',behavior:reduce.matches?'instant':'smooth'})}
@@ -149,9 +217,9 @@ all('[data-feature]').forEach(btn=>{
   }
 })
 const studioViews=[
- ['editor','Cadeia dupla.','Ajuste o drive de um lado e o amplificador do outro. Veja os dois caminhos e os controles do efeito selecionado.'],
- ['serie','Em série.','Leia os efeitos da esquerda para a direita. Arraste um bloco para mudar a ordem em que o som passa por eles.'],
- ['equalizador','Modo EQ.','Abra o gráfico em tela cheia para ajustar graves, médios e agudos com mais precisão.']
+ ['editor','Cadeia dupla','Os dois caminhos do som e os ajustes do efeito selecionado.'],
+ ['serie','Em série','O som passa pelos efeitos da esquerda para a direita. Arraste um bloco para mudar a ordem.'],
+ ['equalizador','Equalizador','Gráfico em tela cheia para ajustar graves, médios e agudos.']
 ]
 let current=0
 const photo=$('#studio-shot'), tabs=all('.gallery .tabs button')
@@ -160,7 +228,7 @@ function showStudio(index){
   current=index
   photo.src=asset(name+'-1920x1080.png')
   photo.alt='OpenM2 Studio · '+title+' '+text
-  $('.caption').innerHTML='<strong>'+title+'</strong> '+text
+  $('.caption').innerHTML='<strong>'+title+':</strong> '+text
   tabs.forEach((e,i)=>e.setAttribute('aria-pressed',String(index===i)))
   $('.prev').disabled=index===0
   $('.next').disabled=index===tabs.length-1
